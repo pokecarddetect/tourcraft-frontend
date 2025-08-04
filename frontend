@@ -1,0 +1,46 @@
+// pages/index.tsx
+import { useState } from 'react';
+import axios from 'axios';
+
+export default function Home() {
+  const [city, setCity] = useState('');
+  const [topic, setTopic] = useState('');
+  const [response, setResponse] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await axios.post('http://localhost:8000/generate-commentary', { city, topic });
+    setResponse(res.data.commentary);
+  };
+
+  return (
+    <main className="p-8">
+      <h1 className="text-3xl font-bold mb-4">TourCraft – AI Virtuální Průvodce</h1>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <input
+          type="text"
+          placeholder="Zadej město"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          className="border p-2 w-full"
+        />
+        <input
+          type="text"
+          placeholder="Zadej téma (např. street art)"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          className="border p-2 w-full"
+        />
+        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
+          Generovat komentář
+        </button>
+      </form>
+      {response && (
+        <div className="mt-6 p-4 border rounded bg-gray-50">
+          <h2 className="text-xl font-semibold mb-2">AI Komentář:</h2>
+          <p>{response}</p>
+        </div>
+      )}
+    </main>
+  );
+}
